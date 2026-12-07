@@ -1,0 +1,705 @@
+k<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Oscar Edit Pro - a modern photo and video editing workspace."
+    />
+    <title>Oscar Edit Pro</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        --ink: #202124;
+        --muted: #777a80;
+        --line: #e6e6e6;
+        --panel: #f7f7f7;
+        --accent: #f0ca55;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        color: var(--ink);
+        background: #ececec;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: 72px 220px minmax(380px, 1fr) 270px;
+        height: 100vh;
+        min-height: 620px;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .rail,
+      .sidebar,
+      .inspector {
+        border-right: 1px solid var(--line);
+      }
+
+      .rail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 8px;
+        background: #fafafa;
+      }
+
+      .brand {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+        color: #181818;
+        background: var(--accent);
+        font-size: 21px;
+        font-weight: 800;
+      }
+
+      .rail-button,
+      .tool-button,
+      .icon-button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      .rail-button {
+        display: grid;
+        place-items: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 12px;
+        font-size: 11px;
+        line-height: 1;
+      }
+
+      .rail-button .icon {
+        display: block;
+        margin: 0 auto 5px;
+        font-size: 19px;
+      }
+
+      .rail-button.active {
+        color: var(--ink);
+        background: #ededed;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 14px;
+        background: #fff;
+      }
+
+      .sidebar h2,
+      .inspector h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+
+      .new-project {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 12px;
+      }
+
+      .library {
+        display: grid;
+        gap: 8px;
+      }
+
+      .tool-button {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        gap: 10px;
+        border-radius: 9px;
+        padding: 10px;
+        text-align: left;
+      }
+
+      .tool-button.active,
+      .tool-button:hover {
+        color: var(--ink);
+        background: var(--panel);
+      }
+
+      .tool-button .icon {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: #fff;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-rows: 58px minmax(0, 1fr) 112px;
+        min-width: 0;
+        background: #f1f1f1;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .topbar-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      .icon-button {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      .export-button {
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 13px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 12px;
+      }
+
+      .canvas {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 0;
+        padding: 28px;
+        overflow: hidden;
+      }
+
+      .canvas-card {
+        position: relative;
+        width: min(78%, 620px);
+        aspect-ratio: 16 / 10;
+        border-radius: 4px;
+        box-shadow: 0 14px 35px rgb(32 33 36 / 14%);
+        background:
+          linear-gradient(135deg, rgb(0 0 0 / 8%), transparent 45%),
+          linear-gradient(145deg, #cbd8d2 0 45%, #7d9187 46% 58%, #d7bb8d 59%);
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      .canvas-card::before {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        width: 62%;
+        height: 74%;
+        right: -8%;
+        bottom: -16%;
+        border-radius: 48% 52% 10% 20%;
+        transform: rotate(-8deg);
+        background: #3f5148;
+        opacity: 0.72;
+      }
+
+      .canvas-card::after {
+        content: "CREATE";
+        position: absolute;
+        z-index: 2;
+        left: 8%;
+        bottom: 12%;
+        color: rgb(255 255 255 / 92%);
+        font-family: Georgia, serif;
+        font-size: clamp(38px, 6vw, 74px);
+        font-weight: 700;
+        letter-spacing: -0.06em;
+      }
+
+      .canvas-card.has-media::before,
+      .canvas-card.has-media::after {
+        display: none;
+      }
+
+      .canvas-card img {
+        width: 100%;
+        height: 100%;
+        display: none;
+        object-fit: cover;
+      }
+
+      .canvas-card.has-media img {
+        display: block;
+      }
+
+      .canvas-card.dragover {
+        outline: 3px solid var(--accent);
+        outline-offset: 5px;
+      }
+
+      .timeline {
+        display: grid;
+        grid-template-columns: 78px 1fr;
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .timeline-label {
+        padding: 16px;
+        border-right: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .tracks {
+        position: relative;
+        padding: 22px 18px;
+      }
+
+      .track {
+        height: 38px;
+        border-radius: 7px;
+        background: #dfe5e2;
+      }
+
+      .track::before {
+        content: "";
+        position: absolute;
+        top: 16px;
+        left: 38%;
+        width: 2px;
+        height: 68px;
+        background: #f2a84b;
+        z-index: 2;
+      }
+
+      .inspector {
+        border-right: 0;
+        padding: 18px;
+        background: #fff;
+      }
+
+      .inspector-section {
+        margin-top: 22px;
+      }
+
+      .inspector-section h3 {
+        margin: 0 0 10px;
+        font-size: 12px;
+      }
+
+      .control {
+        display: grid;
+        grid-template-columns: 68px 1fr 38px;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--ink);
+      }
+
+      .control-output {
+        color: var(--ink);
+        text-align: right;
+      }
+
+      .presets {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .preset {
+        height: 54px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .preset:nth-child(1) {
+        background: linear-gradient(135deg, #b9c6bb, #66776f);
+      }
+
+      .preset:nth-child(2) {
+        background: linear-gradient(135deg, #ead7b8, #a77554);
+      }
+
+      .preset:nth-child(3) {
+        background: linear-gradient(135deg, #d9d9d9, #777);
+      }
+
+      @media (max-width: 980px) {
+        .app {
+          grid-template-columns: 72px 180px minmax(320px, 1fr);
+        }
+
+        .inspector {
+          display: none;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .app {
+          grid-template-columns: 62px minmax(0, 1fr);
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        .workspace {
+          grid-template-rows: 58px minmax(0, 1fr) 92px;
+        }
+
+        .canvas {
+          padding: 16px;
+        }
+
+        .canvas-card {
+          width: 92%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <nav class="rail" aria-label="Primary navigation">
+        <div class="brand" aria-label="Oscar Edit Pro">O</div>
+        <button class="rail-button active" type="button">
+          <span class="icon" aria-hidden="true">◫</span>
+          Edit
+        </button>
+        <button class="rail-button" type="button">
+          <span class="icon" aria-hidden="true">⌁</span>
+          AI
+        </button>
+        <button class="rail-button" type="button">
+          <span class="icon" aria-hidden="true">Aa</span>
+          Text
+        </button>
+        <button class="rail-button" type="button">
+          <span class="icon" aria-hidden="true">♪</span>
+          Audio
+        </button>
+      </nav>
+
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Media</h2>
+          <button class="new-project" id="new-project" type="button">New</button>
+        </div>
+        <div class="library">
+          <button class="tool-button active" id="upload-button" type="button">
+            <span class="icon" aria-hidden="true">▦</span>
+            Upload
+          </button>
+          <button class="tool-button" type="button">
+            <span class="icon" aria-hidden="true">✦</span>
+            Elements
+          </button>
+          <button class="tool-button" type="button">
+            <span class="icon" aria-hidden="true">◉</span>
+            Filters
+          </button>
+          <button class="tool-button" type="button">
+            <span class="icon" aria-hidden="true">◐</span>
+            Effects
+          </button>
+        </div>
+        <input id="media-input" type="file" accept="image/*" hidden />
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <strong id="project-name">Untitled project</strong>
+          <div class="topbar-actions">
+            <button class="icon-button" id="undo-button" type="button" aria-label="Undo">↶</button>
+            <button class="icon-button" id="redo-button" type="button" aria-label="Redo">↷</button>
+            <button class="export-button" id="export-button" type="button">Export</button>
+          </div>
+        </header>
+
+        <div class="canvas" aria-label="Editing canvas">
+          <div class="canvas-card" id="canvas-card">
+            <img id="canvas-image" alt="Project preview" />
+          </div>
+        </div>
+
+        <div class="timeline" aria-label="Timeline">
+          <div class="timeline-label">Tracks</div>
+          <div class="tracks">
+            <div class="track"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Properties">
+        <h2>Adjust</h2>
+        <section class="inspector-section">
+          <h3>Presets</h3>
+          <div class="presets">
+            <button class="preset" type="button" aria-label="Forest preset" data-preset="forest"></button>
+            <button class="preset" type="button" aria-label="Warm preset" data-preset="warm"></button>
+            <button class="preset" type="button" aria-label="Mono preset" data-preset="mono"></button>
+          </div>
+        </section>
+        <section class="inspector-section">
+          <h3>Light</h3>
+          <label class="control">
+            <span>Exposure</span>
+            <input id="exposure" type="range" min="-100" max="100" value="12" />
+            <span class="control-output">12</span>
+          </label>
+          <label class="control">
+            <span>Contrast</span>
+            <input id="contrast" type="range" min="-100" max="100" value="28" />
+            <span class="control-output">28</span>
+          </label>
+          <label class="control">
+            <span>Saturation</span>
+            <input id="saturation" type="range" min="-100" max="100" value="-4" />
+            <span class="control-output">-4</span>
+          </label>
+        </section>
+      </aside>
+    </main>
+
+    <script>
+      document.querySelectorAll(".rail-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelector(".rail-button.active")?.classList.remove("active");
+          button.classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".tool-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelector(".tool-button.active")?.classList.remove("active");
+          button.classList.add("active");
+        });
+      });
+
+      const canvasCard = document.getElementById("canvas-card");
+      const canvasImage = document.getElementById("canvas-image");
+      const mediaInput = document.getElementById("media-input");
+      const projectName = document.getElementById("project-name");
+      const exposureInput = document.getElementById("exposure");
+      const contrastInput = document.getElementById("contrast");
+      const saturationInput = document.getElementById("saturation");
+      const undoButton = document.getElementById("undo-button");
+      const redoButton = document.getElementById("redo-button");
+
+      const presets = {
+        forest: { exposure: 8, contrast: 18, saturation: 14 },
+        warm: { exposure: 10, contrast: -6, saturation: 22 },
+        mono: { exposure: -4, contrast: 32, saturation: -100 },
+      };
+
+      let state = getAdjustmentState();
+      let history = [state];
+      let historyIndex = 0;
+
+      function getAdjustmentState() {
+        return {
+          exposure: Number(exposureInput.value),
+          contrast: Number(contrastInput.value),
+          saturation: Number(saturationInput.value),
+        };
+      }
+
+      function applyState(nextState) {
+        exposureInput.value = nextState.exposure;
+        contrastInput.value = nextState.contrast;
+        saturationInput.value = nextState.saturation;
+        document.querySelectorAll(".control input").forEach((input) => {
+          input.nextElementSibling.textContent = input.value;
+        });
+
+        const brightness = 1 + nextState.exposure / 200;
+        const contrast = 1 + nextState.contrast / 100;
+        const saturation = 1 + nextState.saturation / 100;
+        canvasImage.style.filter =
+          `brightness(${brightness}) contrast(${contrast}) saturate(${saturation})`;
+      }
+
+      function saveHistory() {
+        const nextState = getAdjustmentState();
+        state = nextState;
+        history = history.slice(0, historyIndex + 1);
+        history.push({ ...nextState });
+        historyIndex = history.length - 1;
+      }
+
+      document.querySelectorAll(".control input").forEach((input) => {
+        input.addEventListener("input", () => {
+          input.nextElementSibling.textContent = input.value;
+          applyState(getAdjustmentState());
+        });
+        input.addEventListener("change", saveHistory);
+      });
+
+      document.querySelectorAll(".preset").forEach((button) => {
+        button.addEventListener("click", () => {
+          applyState(presets[button.dataset.preset]);
+          saveHistory();
+        });
+      });
+
+      undoButton.addEventListener("click", () => {
+        if (historyIndex === 0) return;
+        historyIndex -= 1;
+        state = history[historyIndex];
+        applyState(state);
+      });
+
+      redoButton.addEventListener("click", () => {
+        if (historyIndex >= history.length - 1) return;
+        historyIndex += 1;
+        state = history[historyIndex];
+        applyState(state);
+      });
+
+      function loadMedia(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const url = URL.createObjectURL(file);
+        canvasImage.onload = () => URL.revokeObjectURL(url);
+        canvasImage.src = url;
+        canvasCard.classList.add("has-media");
+        projectName.textContent = file.name.replace(/\.[^.]+$/, "") || "Untitled project";
+      }
+
+      document.getElementById("upload-button").addEventListener("click", () => {
+        mediaInput.click();
+      });
+
+      mediaInput.addEventListener("change", () => {
+        loadMedia(mediaInput.files[0]);
+      });
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        canvasCard.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          canvasCard.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        canvasCard.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          canvasCard.classList.remove("dragover");
+        });
+      });
+
+      canvasCard.addEventListener("drop", (event) => {
+        loadMedia(event.dataTransfer.files[0]);
+      });
+
+      document.getElementById("new-project").addEventListener("click", () => {
+        canvasImage.removeAttribute("src");
+        canvasCard.classList.remove("has-media");
+        projectName.textContent = "Untitled project";
+        applyState({ exposure: 12, contrast: 28, saturation: -4 });
+        state = getAdjustmentState();
+        history = [state];
+        historyIndex = 0;
+        mediaInput.value = "";
+      });
+
+      document.getElementById("export-button").addEventListener("click", () => {
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = 1280;
+        exportCanvas.height = 800;
+        const context = exportCanvas.getContext("2d");
+        const adjustments = getAdjustmentState();
+
+        if (canvasCard.classList.contains("has-media")) {
+          const brightness = 1 + adjustments.exposure / 200;
+          const contrast = 1 + adjustments.contrast / 100;
+          const saturation = 1 + adjustments.saturation / 100;
+          context.filter =
+            `brightness(${brightness}) contrast(${contrast}) saturate(${saturation})`;
+          const scale = Math.max(
+            exportCanvas.width / canvasImage.naturalWidth,
+            exportCanvas.height / canvasImage.naturalHeight,
+          );
+          const width = canvasImage.naturalWidth * scale;
+          const height = canvasImage.naturalHeight * scale;
+          context.drawImage(
+            canvasImage,
+            (exportCanvas.width - width) / 2,
+            (exportCanvas.height - height) / 2,
+            width,
+            height,
+          );
+        } else {
+          const gradient = context.createLinearGradient(0, 0, 1280, 800);
+          gradient.addColorStop(0, "#cbd8d2");
+          gradient.addColorStop(0.58, "#7d9187");
+          gradient.addColorStop(1, "#d7bb8d");
+          context.fillStyle = gradient;
+          context.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+          context.fillStyle = "#ffffff";
+          context.font = "bold 140px Georgia";
+          context.fillText("CREATE", 90, 650);
+        }
+
+        exportCanvas.toBlob((blob) => {
+          if (!blob) return;
+          const link = document.createElement("a");
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = `${projectName.textContent.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "oscar-edit"}-export.png`;
+          link.click();
+          URL.revokeObjectURL(url);
+        }, "image/png");
+      });
+
+      applyState(state);
+    </script>
+  </body>
+</html>
